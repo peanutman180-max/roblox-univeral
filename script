@@ -1,0 +1,526 @@
+local Players = game:GetService("Players")
+local RunService = game:GetService("RunService")
+local UserInputService = game:GetService("UserInputService")
+
+local player = Players.LocalPlayer
+
+local ScreenGui = Instance.new("ScreenGui")
+ScreenGui.Name = "LuaUI"
+ScreenGui.ResetOnSpawn = false
+ScreenGui.Parent = player:WaitForChild("PlayerGui")
+
+-- Main shell frame
+local Shell = Instance.new("Frame")
+Shell.Name = "Shell"
+Shell.Size = UDim2.new(0, 420, 0, 370)
+Shell.Position = UDim2.new(0.5, -210, 0.5, -185)
+Shell.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
+Shell.BorderSizePixel = 0
+Shell.Parent = ScreenGui
+
+local ShellCorner = Instance.new("UICorner")
+ShellCorner.CornerRadius = UDim.new(0, 12)
+ShellCorner.Parent = Shell
+
+local ShellStroke = Instance.new("UIStroke")
+ShellStroke.Color = Color3.fromRGB(220, 220, 220)
+ShellStroke.Thickness = 0.5
+ShellStroke.Parent = Shell
+
+-- Title bar
+local TitleBar = Instance.new("Frame")
+TitleBar.Size = UDim2.new(1, 0, 0, 34)
+TitleBar.BackgroundColor3 = Color3.fromRGB(247, 247, 247)
+TitleBar.BorderSizePixel = 0
+TitleBar.Parent = Shell
+
+local TitleBarCorner = Instance.new("UICorner")
+TitleBarCorner.CornerRadius = UDim.new(0, 12)
+TitleBarCorner.Parent = TitleBar
+
+local TitleBarFix = Instance.new("Frame")
+TitleBarFix.Size = UDim2.new(1, 0, 0, 12)
+TitleBarFix.Position = UDim2.new(0, 0, 1, -12)
+TitleBarFix.BackgroundColor3 = Color3.fromRGB(247, 247, 247)
+TitleBarFix.BorderSizePixel = 0
+TitleBarFix.Parent = TitleBar
+
+local TitleBarDivider = Instance.new("Frame")
+TitleBarDivider.Size = UDim2.new(1, 0, 0, 1)
+TitleBarDivider.Position = UDim2.new(0, 0, 1, -1)
+TitleBarDivider.BackgroundColor3 = Color3.fromRGB(220, 220, 220)
+TitleBarDivider.BorderSizePixel = 0
+TitleBarDivider.Parent = TitleBar
+
+local dotColors = {
+	{Color3.fromRGB(255, 95, 87), 14},
+	{Color3.fromRGB(254, 188, 46), 28},
+	{Color3.fromRGB(40, 200, 64),  42},
+}
+for _, d in ipairs(dotColors) do
+	local dot = Instance.new("Frame")
+	dot.Size = UDim2.new(0, 10, 0, 10)
+	dot.Position = UDim2.new(0, d[2], 0.5, -5)
+	dot.BackgroundColor3 = d[1]
+	dot.BorderSizePixel = 0
+	dot.Parent = TitleBar
+	local c = Instance.new("UICorner")
+	c.CornerRadius = UDim.new(1, 0)
+	c.Parent = dot
+end
+
+local TitleLabel = Instance.new("TextLabel")
+TitleLabel.Size = UDim2.new(1, 0, 1, 0)
+TitleLabel.BackgroundTransparency = 1
+TitleLabel.Text = "Lua"
+TitleLabel.TextColor3 = Color3.fromRGB(136, 136, 136)
+TitleLabel.TextSize = 12
+TitleLabel.Font = Enum.Font.GothamMedium
+TitleLabel.Parent = TitleBar
+
+-- Sidebar
+local Sidebar = Instance.new("Frame")
+Sidebar.Size = UDim2.new(0, 44, 0, 302)
+Sidebar.Position = UDim2.new(0, 0, 0, 34)
+Sidebar.BackgroundColor3 = Color3.fromRGB(247, 247, 247)
+Sidebar.BorderSizePixel = 0
+Sidebar.Parent = Shell
+
+local SidebarDivider = Instance.new("Frame")
+SidebarDivider.Size = UDim2.new(0, 1, 1, 0)
+SidebarDivider.Position = UDim2.new(1, -1, 0, 0)
+SidebarDivider.BackgroundColor3 = Color3.fromRGB(220, 220, 220)
+SidebarDivider.BorderSizePixel = 0
+SidebarDivider.Parent = Sidebar
+
+local SidebarFix = Instance.new("Frame")
+SidebarFix.Size = UDim2.new(1, 0, 0, 12)
+SidebarFix.Position = UDim2.new(0, 0, 1, -12)
+SidebarFix.BackgroundColor3 = Color3.fromRGB(247, 247, 247)
+SidebarFix.BorderSizePixel = 0
+SidebarFix.Parent = Sidebar
+
+-- Nav buttons: Home, Code (scripts), Settings
+local navIcons = {"⌂", "</>", "⚙"}
+local navButtons = {}
+
+for i, icon in ipairs(navIcons) do
+	local btn = Instance.new("TextButton")
+	btn.Size = UDim2.new(0, 32, 0, 32)
+	btn.Position = UDim2.new(0.5, -16, 0, 8 + (i - 1) * 38)
+	btn.BackgroundColor3 = Color3.fromRGB(247, 247, 247)
+	btn.BorderSizePixel = 0
+	btn.Text = icon
+	btn.TextColor3 = Color3.fromRGB(136, 136, 136)
+	btn.TextSize = i == 2 and 11 or 16
+	btn.Font = Enum.Font.GothamBold
+	btn.Parent = Sidebar
+	local c = Instance.new("UICorner")
+	c.CornerRadius = UDim.new(0, 8)
+	c.Parent = btn
+	navButtons[i] = btn
+end
+
+-- Content area
+local Content = Instance.new("Frame")
+Content.Size = UDim2.new(0, 376, 0, 302)
+Content.Position = UDim2.new(0, 44, 0, 34)
+Content.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
+Content.BorderSizePixel = 0
+Content.Parent = Shell
+
+-- Search bar
+local SearchBar = Instance.new("Frame")
+SearchBar.Size = UDim2.new(1, 0, 0, 34)
+SearchBar.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
+SearchBar.BorderSizePixel = 0
+SearchBar.Parent = Content
+
+local SearchDivider = Instance.new("Frame")
+SearchDivider.Size = UDim2.new(1, 0, 0, 1)
+SearchDivider.Position = UDim2.new(0, 0, 1, -1)
+SearchDivider.BackgroundColor3 = Color3.fromRGB(220, 220, 220)
+SearchDivider.BorderSizePixel = 0
+SearchDivider.Parent = SearchBar
+
+local SearchIcon = Instance.new("TextLabel")
+SearchIcon.Size = UDim2.new(0, 20, 1, 0)
+SearchIcon.Position = UDim2.new(0, 10, 0, 0)
+SearchIcon.BackgroundTransparency = 1
+SearchIcon.Text = "🔍"
+SearchIcon.TextSize = 12
+SearchIcon.Font = Enum.Font.Gotham
+SearchIcon.Parent = SearchBar
+
+local SearchInput = Instance.new("TextBox")
+SearchInput.Size = UDim2.new(1, -40, 1, 0)
+SearchInput.Position = UDim2.new(0, 34, 0, 0)
+SearchInput.BackgroundTransparency = 1
+SearchInput.PlaceholderText = "Search…"
+SearchInput.PlaceholderColor3 = Color3.fromRGB(170, 170, 170)
+SearchInput.Text = ""
+SearchInput.TextColor3 = Color3.fromRGB(17, 17, 17)
+SearchInput.TextSize = 13
+SearchInput.Font = Enum.Font.Gotham
+SearchInput.TextXAlignment = Enum.TextXAlignment.Left
+SearchInput.ClearTextOnFocus = false
+SearchInput.Parent = SearchBar
+
+-- Home page (default)
+local HomePage = Instance.new("Frame")
+HomePage.Size = UDim2.new(1, 0, 1, -34)
+HomePage.Position = UDim2.new(0, 0, 0, 34)
+HomePage.BackgroundTransparency = 1
+HomePage.Parent = Content
+
+local HomeLabel = Instance.new("TextLabel")
+HomeLabel.Size = UDim2.new(1, 0, 0, 20)
+HomeLabel.Position = UDim2.new(0, 0, 0.45, 0)
+HomeLabel.BackgroundTransparency = 1
+HomeLabel.Text = "Nothing here yet"
+HomeLabel.TextColor3 = Color3.fromRGB(17, 17, 17)
+HomeLabel.TextSize = 13
+HomeLabel.Font = Enum.Font.GothamMedium
+HomeLabel.Parent = HomePage
+
+local HomeSub = Instance.new("TextLabel")
+HomeSub.Size = UDim2.new(1, 0, 0, 16)
+HomeSub.Position = UDim2.new(0, 0, 0.55, 0)
+HomeSub.BackgroundTransparency = 1
+HomeSub.Text = "Select a tab from the sidebar"
+HomeSub.TextColor3 = Color3.fromRGB(170, 170, 170)
+HomeSub.TextSize = 12
+HomeSub.Font = Enum.Font.Gotham
+HomeSub.Parent = HomePage
+
+-- Scripts page
+local ScriptsPage = Instance.new("Frame")
+ScriptsPage.Size = UDim2.new(1, 0, 1, -34)
+ScriptsPage.Position = UDim2.new(0, 0, 0, 34)
+ScriptsPage.BackgroundTransparency = 1
+ScriptsPage.Visible = false
+ScriptsPage.Parent = Content
+
+local scriptsLabel = Instance.new("TextLabel")
+scriptsLabel.Size = UDim2.new(1, -20, 0, 20)
+scriptsLabel.Position = UDim2.new(0, 10, 0, 10)
+scriptsLabel.BackgroundTransparency = 1
+scriptsLabel.Text = "Scripts"
+scriptsLabel.TextColor3 = Color3.fromRGB(80, 80, 80)
+scriptsLabel.TextSize = 12
+scriptsLabel.Font = Enum.Font.GothamBold
+scriptsLabel.TextXAlignment = Enum.TextXAlignment.Left
+scriptsLabel.Parent = ScriptsPage
+
+-- Helper to make a script row card
+local function makeScriptCard(name, desc, yPos, toggleFn)
+	local card = Instance.new("Frame")
+	card.Size = UDim2.new(1, -20, 0, 52)
+	card.Position = UDim2.new(0, 10, 0, yPos)
+	card.BackgroundColor3 = Color3.fromRGB(247, 247, 247)
+	card.BorderSizePixel = 0
+	card.Parent = ScriptsPage
+
+	local cardCorner = Instance.new("UICorner")
+	cardCorner.CornerRadius = UDim.new(0, 8)
+	cardCorner.Parent = card
+
+	local cardStroke = Instance.new("UIStroke")
+	cardStroke.Color = Color3.fromRGB(220, 220, 220)
+	cardStroke.Thickness = 0.5
+	cardStroke.Parent = card
+
+	local nameLabel = Instance.new("TextLabel")
+	nameLabel.Size = UDim2.new(1, -90, 0, 20)
+	nameLabel.Position = UDim2.new(0, 12, 0, 8)
+	nameLabel.BackgroundTransparency = 1
+	nameLabel.Text = name
+	nameLabel.TextColor3 = Color3.fromRGB(17, 17, 17)
+	nameLabel.TextSize = 13
+	nameLabel.Font = Enum.Font.GothamMedium
+	nameLabel.TextXAlignment = Enum.TextXAlignment.Left
+	nameLabel.Parent = card
+
+	local descLabel = Instance.new("TextLabel")
+	descLabel.Size = UDim2.new(1, -90, 0, 16)
+	descLabel.Position = UDim2.new(0, 12, 0, 28)
+	descLabel.BackgroundTransparency = 1
+	descLabel.Text = desc
+	descLabel.TextColor3 = Color3.fromRGB(170, 170, 170)
+	descLabel.TextSize = 11
+	descLabel.Font = Enum.Font.Gotham
+	descLabel.TextXAlignment = Enum.TextXAlignment.Left
+	descLabel.Parent = card
+
+	local toggleBtn = Instance.new("TextButton")
+	toggleBtn.Size = UDim2.new(0, 60, 0, 26)
+	toggleBtn.Position = UDim2.new(1, -72, 0.5, -13)
+	toggleBtn.BackgroundColor3 = Color3.fromRGB(220, 220, 220)
+	toggleBtn.BorderSizePixel = 0
+	toggleBtn.Text = "OFF"
+	toggleBtn.TextColor3 = Color3.fromRGB(100, 100, 100)
+	toggleBtn.TextSize = 12
+	toggleBtn.Font = Enum.Font.GothamBold
+	toggleBtn.Parent = card
+
+	local toggleCorner = Instance.new("UICorner")
+	toggleCorner.CornerRadius = UDim.new(0, 6)
+	toggleCorner.Parent = toggleBtn
+
+	local active = false
+	toggleBtn.MouseButton1Click:Connect(function()
+		active = not active
+		if active then
+			toggleBtn.BackgroundColor3 = Color3.fromRGB(40, 200, 64)
+			toggleBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
+			toggleBtn.Text = "ON"
+		else
+			toggleBtn.BackgroundColor3 = Color3.fromRGB(220, 220, 220)
+			toggleBtn.TextColor3 = Color3.fromRGB(100, 100, 100)
+			toggleBtn.Text = "OFF"
+		end
+		toggleFn(active)
+	end)
+
+	return card
+end
+
+-- ─── ESP Script Logic ───────────────────────────────────────────
+local espActive = false
+local activeHighlights = {}
+
+local function removeHighlight(model)
+	if activeHighlights[model] then
+		activeHighlights[model]:Destroy()
+		activeHighlights[model] = nil
+	end
+end
+
+local function addHighlight(model)
+	if activeHighlights[model] then return end
+	local highlight = Instance.new("Highlight")
+	highlight.FillTransparency = 0.5
+	highlight.OutlineTransparency = 0
+	highlight.Adornee = model
+	highlight.Parent = model
+	activeHighlights[model] = highlight
+end
+
+RunService.RenderStepped:Connect(function()
+	if not espActive then
+		for model, _ in pairs(activeHighlights) do
+			removeHighlight(model)
+		end
+		return
+	end
+	local character = player.Character
+	if not character or not character:FindFirstChild("HumanoidRootPart") then return end
+	local root = character.HumanoidRootPart
+	local radius = 100
+	for _, obj in pairs(workspace:GetChildren()) do
+		if obj:IsA("Model") and obj ~= character and obj:FindFirstChild("HumanoidRootPart") then
+			local dist = (obj.HumanoidRootPart.Position - root.Position).Magnitude
+			if dist <= radius then addHighlight(obj) else removeHighlight(obj) end
+		end
+	end
+end)
+
+-- ─── Fly Script Logic ───────────────────────────────────────────
+local flyActive = false
+local bv = nil
+
+local function enableFly()
+	local character = player.Character or player.CharacterAdded:Wait()
+	local hrp = character:WaitForChild("HumanoidRootPart")
+	bv = Instance.new("BodyVelocity")
+	bv.MaxForce = Vector3.new(1e9, 1e9, 1e9)
+	bv.Parent = hrp
+	local speed = 50
+	RunService:BindToRenderStep("Fly", Enum.RenderPriority.Character.Value, function()
+		local moveDir = Vector3.zero
+		if UserInputService:IsKeyDown(Enum.KeyCode.W) then moveDir += workspace.CurrentCamera.CFrame.LookVector end
+		if UserInputService:IsKeyDown(Enum.KeyCode.S) then moveDir -= workspace.CurrentCamera.CFrame.LookVector end
+		if UserInputService:IsKeyDown(Enum.KeyCode.A) then moveDir -= workspace.CurrentCamera.CFrame.RightVector end
+		if UserInputService:IsKeyDown(Enum.KeyCode.D) then moveDir += workspace.CurrentCamera.CFrame.RightVector end
+		if UserInputService:IsKeyDown(Enum.KeyCode.Space) then moveDir += Vector3.new(0, 1, 0) end
+		if UserInputService:IsKeyDown(Enum.KeyCode.LeftShift) then moveDir -= Vector3.new(0, 1, 0) end
+		if bv then bv.Velocity = moveDir.Magnitude > 0 and moveDir.Unit * speed or Vector3.zero end
+	end)
+end
+
+local function disableFly()
+	RunService:UnbindFromRenderStep("Fly")
+	if bv then bv:Destroy() bv = nil end
+end
+
+-- ─── Create Script Cards ─────────────────────────────────────────
+makeScriptCard("ESP Radar", "Highlights players within 100 studs", 38, function(on)
+	espActive = on
+end)
+
+makeScriptCard("Fly", "Fly with WASD + Space / Shift", 100, function(on)
+	flyActive = on
+	if on then enableFly() else disableFly() end
+end)
+
+-- Settings page (placeholder)
+local SettingsPage = Instance.new("Frame")
+SettingsPage.Size = UDim2.new(1, 0, 1, -34)
+SettingsPage.Position = UDim2.new(0, 0, 0, 34)
+SettingsPage.BackgroundTransparency = 1
+SettingsPage.Visible = false
+SettingsPage.Parent = Content
+
+local SettingsLabel = Instance.new("TextLabel")
+SettingsLabel.Size = UDim2.new(1, 0, 0, 20)
+SettingsLabel.Position = UDim2.new(0, 0, 0.45, 0)
+SettingsLabel.BackgroundTransparency = 1
+SettingsLabel.Text = "Settings"
+SettingsLabel.TextColor3 = Color3.fromRGB(17, 17, 17)
+SettingsLabel.TextSize = 13
+SettingsLabel.Font = Enum.Font.GothamMedium
+SettingsLabel.Parent = SettingsPage
+
+local SettingsSub = Instance.new("TextLabel")
+SettingsSub.Size = UDim2.new(1, 0, 0, 16)
+SettingsSub.Position = UDim2.new(0, 0, 0.55, 0)
+SettingsSub.BackgroundTransparency = 1
+SettingsSub.Text = "Nothing here yet"
+SettingsSub.TextColor3 = Color3.fromRGB(170, 170, 170)
+SettingsSub.TextSize = 12
+SettingsSub.Font = Enum.Font.Gotham
+SettingsSub.Parent = SettingsPage
+
+-- ─── Tab Switching ───────────────────────────────────────────────
+local pages = {HomePage, ScriptsPage, SettingsPage}
+
+local function switchTab(index)
+	for i, page in ipairs(pages) do
+		page.Visible = (i == index)
+	end
+	for i, btn in ipairs(navButtons) do
+		if i == index then
+			btn.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
+			btn.TextColor3 = Color3.fromRGB(17, 17, 17)
+		else
+			btn.BackgroundColor3 = Color3.fromRGB(247, 247, 247)
+			btn.TextColor3 = Color3.fromRGB(136, 136, 136)
+		end
+	end
+end
+
+for i, btn in ipairs(navButtons) do
+	btn.MouseButton1Click:Connect(function()
+		switchTab(i)
+	end)
+end
+
+switchTab(1)
+local CloseButton
+
+for i, d in ipairs(dotColors) do
+	local dot = Instance.new("TextButton")
+	dot.Size = UDim2.new(0, 10, 0, 10)
+	dot.Position = UDim2.new(0, d[2], 0.5, -5)
+	dot.BackgroundColor3 = d[1]
+	dot.BorderSizePixel = 0
+	dot.Text = ""
+	dot.Parent = TitleBar
+
+	local c = Instance.new("UICorner")
+	c.CornerRadius = UDim.new(1, 0)
+	c.Parent = dot
+
+	if i == 1 then
+		CloseButton = dot
+	end
+end
+
+CloseButton.MouseButton1Click:Connect(function()
+	ScreenGui:Destroy()
+end)
+
+-- Status bar
+local StatusBar = Instance.new("Frame")
+StatusBar.Size = UDim2.new(1, 0, 0, 24)
+StatusBar.Position = UDim2.new(0, 0, 0, 346)
+StatusBar.BackgroundColor3 = Color3.fromRGB(247, 247, 247)
+StatusBar.BorderSizePixel = 0
+StatusBar.Parent = Shell
+
+local StatusBarCorner = Instance.new("UICorner")
+StatusBarCorner.CornerRadius = UDim.new(0, 12)
+StatusBarCorner.Parent = StatusBar
+
+local StatusBarFix = Instance.new("Frame")
+StatusBarFix.Size = UDim2.new(1, 0, 0, 12)
+StatusBarFix.Position = UDim2.new(0, 0, 0, 0)
+StatusBarFix.BackgroundColor3 = Color3.fromRGB(247, 247, 247)
+StatusBarFix.BorderSizePixel = 0
+StatusBarFix.Parent = StatusBar
+
+local StatusBarTopLine = Instance.new("Frame")
+StatusBarTopLine.Size = UDim2.new(1, 0, 0, 1)
+StatusBarTopLine.Position = UDim2.new(0, 0, 0, 0)
+StatusBarTopLine.BackgroundColor3 = Color3.fromRGB(220, 220, 220)
+StatusBarTopLine.BorderSizePixel = 0
+StatusBarTopLine.Parent = StatusBar
+
+local StatusDot = Instance.new("Frame")
+StatusDot.Size = UDim2.new(0, 6, 0, 6)
+StatusDot.Position = UDim2.new(0, 12, 0.5, -3)
+StatusDot.BackgroundColor3 = Color3.fromRGB(40, 200, 64)
+StatusDot.BorderSizePixel = 0
+StatusDot.Parent = StatusBar
+local SDCorner = Instance.new("UICorner")
+SDCorner.CornerRadius = UDim.new(1, 0)
+SDCorner.Parent = StatusDot
+
+local StatusText = Instance.new("TextLabel")
+StatusText.Size = UDim2.new(1, -28, 1, 0)
+StatusText.Position = UDim2.new(0, 24, 0, 0)
+StatusText.BackgroundTransparency = 1
+StatusText.Text = "Ready"
+StatusText.TextColor3 = Color3.fromRGB(170, 170, 170)
+StatusText.TextSize = 11
+StatusText.Font = Enum.Font.Gotham
+StatusText.TextXAlignment = Enum.TextXAlignment.Left
+StatusText.Parent = StatusBar
+
+-- Draggable GUI
+local dragging = false
+local dragInput
+local dragStart
+local startPos
+
+TitleBar.InputBegan:Connect(function(input)
+	if input.UserInputType == Enum.UserInputType.MouseButton1 then
+		dragging = true
+		dragStart = input.Position
+		startPos = Shell.Position
+
+		input.Changed:Connect(function()
+			if input.UserInputState == Enum.UserInputState.End then
+				dragging = false
+			end
+		end)
+	end
+end)
+
+TitleBar.InputChanged:Connect(function(input)
+	if input.UserInputType == Enum.UserInputType.MouseMovement then
+		dragInput = input
+	end
+end)
+
+UserInputService.InputChanged:Connect(function(input)
+	if input == dragInput and dragging then
+		local delta = input.Position - dragStart
+		Shell.Position = UDim2.new(
+			startPos.X.Scale,
+			startPos.X.Offset + delta.X,
+			startPos.Y.Scale,
+			startPos.Y.Offset + delta.Y
+		)
+	end
+end)
